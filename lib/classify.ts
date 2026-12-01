@@ -22,7 +22,7 @@ export function classify(c:Candidate):Posting|null {
   else return null;
   const emp=c.employmentText??"";
   let employment:Posting["employment"]="확인필요";
-  if(/정규직/.test(emp)&&/계약직|기간제|체험형|인턴/.test(emp)&&!/전환형|채용연계|정규직전환/.test(emp))employment="확인필요";
+  if(/정규직/.test(emp)&&(/계약직|기간제|체험형|인턴/.test(emp)||/외\s*$/.test(emp))&&!/전환형|채용연계|정규직전환/.test(emp))employment="확인필요";
   else if(/인턴|intern/i.test(emp)){
     if(/체험형|전환\s*불가|전환\s*없음/.test(`${emp} ${c.title}`))return null;
     if(/채용\s*연계|채용형|전환형|정규직\s*전환|전환\s*가능/.test(`${emp} ${c.title} ${description}`))employment="전환형 인턴";else return null;

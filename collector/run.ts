@@ -14,7 +14,7 @@ async function main(){
     if(source.mode==="연결 보류")state={source:source.id,status:"blocked",message:source.defaultMessage,scanned:0,accepted:0};
     else if(source.mode==="공식 API"&&!apiConfigured(source.id))state={source:source.id,status:"needs_key",message:source.defaultMessage,scanned:0,accepted:0};
     else try{
-      const r=source.mode==="공식 API"?await collectApi(source.id):await collectPublic(source.id);
+      const r=apiConfigured(source.id)?await collectApi(source.id):await collectPublic(source.id);
       let invalid=0;for(const p of r.postings){const v=postingSchema.safeParse(p);if(v.success)postings.push(v.data);else invalid++;}
       const accepted=r.postings.length-invalid;
       state={source:source.id,status:r.failed||invalid?"partial":"success",message:`최근 목록 ${r.pages}페이지 · ${r.scanned}건 확인${r.failed?` · 상세 ${r.failed}건 확인 실패`:""}${invalid?` · 형식 오류 ${invalid}건`:""}`,scanned:r.scanned,accepted};

@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import { classify,koreaDate,type Candidate } from "../lib/classify";
 import { type Posting,type SourceId } from "../lib/jobs";
 import { fetchText,clean,jsonLd,absolute } from "./http";
+import { collectBoard } from "./boards";
 type Dict=Record<string,any>;
 const pageLimit=()=>Math.min(20,Math.max(1,Number(process.env.MAX_LIST_PAGES)||6));
 const detailLimit=()=>Math.min(150,Math.max(1,Number(process.env.MAX_DETAILS_PER_SOURCE)||60));
@@ -61,6 +62,7 @@ export function parseAlioDetail(html:string,base:Candidate):Candidate{
 }
 export type CollectionResult={postings:Posting[];scanned:number;failed:number;pages:number};
 export async function collectPublic(source:SourceId):Promise<CollectionResult>{
+  if(source==="saramin"||source==="jobkorea")return collectBoard(source);
   const seen=new Set<string>(),candidates:Candidate[]=[];let pages=0;
   for(let page=1;page<=pageLimit();page++){
     let items:Candidate[];

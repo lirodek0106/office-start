@@ -4,7 +4,7 @@ export const USER_AGENT="OfficeStartBot/1.0 (+https://github.com/lirodek0106/off
 const lastRequest=new Map<string,number>();
 const rules=new Map<string,ReturnType<typeof robotsParser>|null>();
 export class FetchError extends Error{constructor(public code:number,message:string){super(message);}}
-export async function fetchText(url:string,options:{encoding?:string;headers?:Record<string,string>;robots?:boolean}={}):Promise<string>{
+export async function fetchText(url:string,options:{encoding?:string;headers?:Record<string,string>;robots?:boolean;method?:"GET"|"POST";body?:string}={}):Promise<string>{
   const origin=new URL(url).origin;
   if(options.robots!==false&&!rules.has(origin)){
     const r=await fetch(`${origin}/robots.txt`,{headers:{"User-Agent":USER_AGENT},signal:AbortSignal.timeout(20000)});
@@ -16,7 +16,7 @@ export async function fetchText(url:string,options:{encoding?:string;headers?:Re
   const delay=Math.max(1100,rules.get(origin)?.getCrawlDelay(USER_AGENT)?Number(rules.get(origin)!.getCrawlDelay(USER_AGENT))*1000:0);
   await new Promise(r=>setTimeout(r,Math.max(0,(lastRequest.get(origin)??0)+delay-Date.now())));
   lastRequest.set(origin,Date.now());
-  const response=await fetch(url,{headers:{"User-Agent":USER_AGENT,Accept:"text/html,application/json,application/xml;q=0.9",...options.headers},signal:AbortSignal.timeout(25000)});
+  const response=await fetch(url,{method:options.method??"GET",body:options.body,headers:{"User-Agent":USER_AGENT,Accept:"text/html,application/json,application/xml;q=0.9",...options.headers},signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw new FetchError(response.status,`HTTP ${response.status}`);
   const buffer=await response.arrayBuffer();
   if(buffer.byteLength>6000000)throw new FetchError(413,"응답 크기 제한을 넘었어요");
