@@ -18,7 +18,13 @@ async function main(){
       let invalid=0;for(const p of r.postings){const v=postingSchema.safeParse(p);if(v.success)postings.push(v.data);else invalid++;}
       const accepted=r.postings.length-invalid;
       state={source:source.id,status:r.failed||invalid?"partial":"success",message:`최근 목록 ${r.pages}페이지 · ${r.scanned}건 확인${r.failed?` · 상세 ${r.failed}건 확인 실패`:""}${invalid?` · 형식 오류 ${invalid}건`:""}`,scanned:r.scanned,accepted};
-    }catch(error){state={source:source.id,status:error instanceof FetchError&&(error.code===403||error.code===429)?"blocked":"error",message:error instanceof FetchError?`접근 응답 ${error.code} · 다음 실행에서 다시 확인해요`:error instanceof Error&&/API|구조|매핑/.test(error.message)?error.message.slice(0,300):"수집 중 오류가 발생했어요. 다음 실행에서 다시 시도해요",scanned:0,accepted:0};}
+    }catch(error){
+      // Log the failure type/code without exposing URLs, API keys, or response bodies.
+      const failure=error as {name?:string;cause?:{code?:string};code?:string};
+      const code=String(failure.cause?.code??failure.code??"").replace(/[^A-Z0-9_]/gi,"").slice(0,60);
+      console.error(`${source.id}: ${failure.name??"Error"}${code?` (${code})`:""}`);
+      state={source:source.id,status:error instanceof FetchError&&(error.code===403||error.code===429)?"blocked":"error",message:error instanceof FetchError?`접근 응답 ${error.code} · 다음 실행에서 다시 확인해요`:error instanceof Error&&/API|구조|매핑/.test(error.message)?error.message.slice(0,300):`수집 중 연결 오류가 발생했어요${code?` (${code})`:""}. 다음 실행에서 다시 시도해요`,scanned:0,accepted:0};
+    }
     states.push(state);console.log(`${source.name}: ${state.status} / ${state.accepted}개 공고 / ${state.message}`);
   }));
   const unique=[...new Map(postings.map(p=>[`${p.source}:${p.sourceJobId}`,p])).values()];
