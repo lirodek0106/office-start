@@ -5,9 +5,11 @@ import { collectPublic } from "./public";
 import { collectApi,apiConfigured } from "./api";
 import { FetchError } from "./http";
 const dry=process.argv.includes("--dry-run"),runId=process.env.GITHUB_RUN_ID?`gh-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`:randomUUID();
-const only=process.argv.find(a=>a.startsWith("--only="))?.split("=")[1]?.split(",");
+const selectedSources=process.argv.find(a=>a.startsWith("--only="))?.split("=")[1]??process.env.COLLECT_SOURCES??"";
+const only=selectedSources.trim()?selectedSources.split(",").map(s=>s.trim()).filter(Boolean):undefined;
 const states:CollectionState[]=[],postings:Posting[]=[];
 async function main(){
+  if(only?.some(id=>!SOURCES.some(source=>source.id===id)))throw new Error("Unknown source ID");
   if(!dry&&(!process.env.SITE_URL||!process.env.INGEST_TOKEN))throw new Error("SITE_URL and INGEST_TOKEN are required");
   await Promise.all(SOURCES.filter(s=>!only||only.includes(s.id)).map(async source=>{
     let state:CollectionState;

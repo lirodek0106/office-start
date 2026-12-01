@@ -56,7 +56,7 @@ GitHub 저장소의 기본 브랜치에 `.github/workflows/collect.yml`이 있�
 1. Repository Variables에 `SITE_URL`을 배포 주소로 설정합니다.
 2. 충분히 긴 난수 `INGEST_TOKEN`을 생성해 GitHub Repository Secret과 Sites 운영 Secret에 같은 값으로 설정합니다. 코드·로그·공개 변수에 넣지 않습니다.
 3. Sites 환경변수를 변경했다면 새 버전을 배포해 적용합니다.
-4. GitHub Actions의 **Hourly job collection → Run workflow**를 실행합니다.
+4. GitHub Actions의 **Hourly job collection → Run workflow**를 실행합니다. 특정 출처만 점검할 때는 `sources`에 `saramin` 또는 `saramin,jobkorea`를 입력할 수 있습니다. 예약 실행은 모든 활성 출처를 수집합니다.
 5. 실행 성공 후 사이트의 수집 현황에서 최신 성공 시각과 공고 건수를 확인합니다.
 
 수집 실패는 저장된 공고를 삭제하지 않습니다. 403·429 응답과 robots.txt 제한은 우회하지 않고 오류로 기록합니다. 오류가 있는 활성 출처는 workflow 실패로도 보고해 운영자가 확인할 수 있습니다. 예상된 네 개 보류 출처는 실행 실패 사유가 아닙니다.

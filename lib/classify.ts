@@ -1,9 +1,13 @@
 import type { Posting } from "./jobs";
 export type Candidate = {source:Posting["source"];sourceJobId:string;company:string;title:string;location?:string;categoryText?:string;employmentText?:string;careerText?:string;description?:string;salary?:string|null;postedAt?:string|null;deadlineAt?:string|null;deadlineLabel?:string;url:string;applyUrl?:string|null;closed?:boolean};
+export function isOfficeTitleCandidate(title:string):boolean {
+  if(/보험설계사|방문판매|텔레마케터|콜센터 상담|생산직|건설현장|요양보호사/.test(title))return false;
+  const officeTitle=/사무|행정|총무|인사|회계|경리|재무|세무|무역|구매|영업\s*지원|영업\s*관리|경영\s*지원/.test(title);
+  return officeTitle||!/디자이너|개발자|프로그래머|엔지니어|퍼블리셔|간호사|약사|물리치료사|영상편집|영업담당|영업사원|영업부|영업직|마케터/.test(title);
+}
 export function classify(c:Candidate):Posting|null {
-  if(!c.company.trim()||!c.title.trim())return null;
+  if(!c.company.trim()||!c.title.trim()||!isOfficeTitleCandidate(c.title))return null;
   const text=`${c.title} ${(c.categoryText??"").replace(/경영[·.ㆍ]?회계[·.ㆍ]?사무/g,"일반사무")}`.replace(/\s+/g," "), description=c.description??"";
-  if(/보험설계사|방문판매|텔레마케터|콜센터 상담|생산직|건설현장|요양보호사/.test(c.title))return null;
   let category:Posting["category"]|undefined;
   if(/회계|경리|재무|세무|전표|결산/.test(text))category="회계·경리";
   else if(/영업\s*지원|영업\s*관리|영업\s*사무|수주\s*관리/.test(text))category="영업지원";

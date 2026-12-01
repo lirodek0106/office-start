@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { listingDeadline,parseJobkoreaList,parseSaraminList } from "../collector/boards";
-import { classify } from "../lib/classify";
+import { classify,isOfficeTitleCandidate } from "../lib/classify";
 import { defaultStates,postingSchema } from "../lib/jobs";
 
 const now=Date.parse("2026-12-01T15:30:00Z"); // December 2 in Korea.
@@ -17,6 +17,14 @@ test("사람인 공개 검색 결과의 조건과 원문 URL을 추출한다",()
 test("사람인의 파견직은 제외하고 정규직 외는 조건 확인으로 분리한다",()=>{
   assert.equal(classify(parseSaraminList(saramin.replace("<span>정규직</span>","<span>파견직</span>"),now)[0]),null);
   const p=classify(parseSaraminList(saramin.replace("<span>정규직</span>","<span>정규직 외</span>"),now)[0]);assert.equal(p?.uncertain,true);
+});
+test("잘못 붙은 사무 직무 태그가 디자이너 공고를 포함시키지 않는다",()=>{
+  const candidate=parseSaraminList(saramin,now)[0];
+  assert.equal(classify({...candidate,title:"인하우스 디자이너 신입 및 경력직 채용",categoryText:"영업지원, 사무직"}),null);
+  assert.ok(classify({...candidate,title:"디자인팀 사무보조 신입 채용",categoryText:"사무보조"}));
+  // The read path applies the same title guard to listings saved before the fix.
+  assert.equal(isOfficeTitleCandidate("인하우스 디자이너 신입 및 경력직 채용"),false);
+  assert.equal(isOfficeTitleCandidate("디자인팀 사무보조 신입 채용"),true);
 });
 test("잡코리아는 하위 요소의 정확한 날짜와 전체 지역을 읽는다",()=>{
   const html=`<div id="product"><table>${row.replaceAll("54321","99999")}</table></div><div id="dev-gi-list"><table>${row}</table></div>`;

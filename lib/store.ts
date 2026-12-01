@@ -3,10 +3,11 @@ import { desc,eq } from "drizzle-orm";
 import { getDb } from "../db";
 import { jobs,sourceStates,collectionRuns } from "../db/schema";
 import { defaultStates,groupJobs,type Job,type CollectionState,type ingestSchema } from "./jobs";
+import { isOfficeTitleCandidate } from "./classify";
 import type { z } from "zod";
 export async function loadJobs():Promise<Job[]>{
   const rows=await getDb().select().from(jobs).orderBy(desc(jobs.firstSeenAt)).limit(15000);
-  return groupJobs(rows.map(r=>({...JSON.parse(r.data),id:r.id,firstSeenAt:r.firstSeenAt,lastSeenAt:r.lastSeenAt})));
+  return groupJobs(rows.filter(r=>isOfficeTitleCandidate(r.title)).map(r=>({...JSON.parse(r.data),id:r.id,firstSeenAt:r.firstSeenAt,lastSeenAt:r.lastSeenAt})));
 }
 export async function loadStates():Promise<CollectionState[]>{
   const rows=await getDb().select().from(sourceStates);

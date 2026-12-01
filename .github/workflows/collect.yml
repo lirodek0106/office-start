@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Optional source IDs separated by commas (empty = all)'
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -22,6 +27,7 @@ jobs:
       - run: npm run collect
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          COLLECT_SOURCES: ${{ inputs.sources }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           SARAMIN_ACCESS_KEY: ${{ secrets.SARAMIN_ACCESS_KEY }}
           WORK24_AUTH_KEY: ${{ secrets.WORK24_AUTH_KEY }}
